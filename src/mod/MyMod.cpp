@@ -4,6 +4,8 @@
 
 #include <pl/Mod.hpp>
 
+#include "mod/MineShot.h"
+
 namespace clange_me {
 
 ClangeMeMod &ClangeMeMod::instance() {
@@ -47,23 +49,27 @@ bool ClangeMeMod::enable() {
     auto &self = getSelf();
     self.getLogger().debug("Enabling...");
     if (!mConfig.enabled) {
-        self.getLogger().info("clange_me is disabled by config");
+        self.getLogger().info("disabled by config");
         return true;
     }
 
-    self.getLogger().info("Config message: {}", mConfig.message);
+    mineshot::Options opt;
+    opt.outputDir = mConfig.outputDir;
+    opt.keyCode = mConfig.screenshotKeyCode;
+    opt.deleteOriginal = mConfig.deleteOriginal;
+    opt.logPaths = mConfig.logPaths;
+    mineshot::install(self, opt);
     return true;
 }
 
 bool ClangeMeMod::disable() {
     getSelf().getLogger().debug("Disabling...");
-    // Undo enable-time state here.
+    mineshot::uninstall();
     return true;
 }
 
 bool ClangeMeMod::unload() {
     getSelf().getLogger().debug("Unloading...");
-    // Release load-time resources here.
     mConfigFile.reset();
     return true;
 }
