@@ -11,6 +11,7 @@ struct Options {
     int keyCode = 132;
     bool deleteOriginal = false;
     bool logPaths = true;
+    bool useButton = false;
 };
 
 bool install(ll::mod::NativeMod &self, const Options &opt);

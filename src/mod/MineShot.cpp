@@ -40,6 +40,7 @@ pl::memory::HookHandle gHookOpen, gHookFopen, gHookRename;
 ll::mod::NativeMod *gSelf = nullptr;
 mineshot::Options gOpt;
 std::atomic<bool> gActive{false};
+bool gMenuRegistered = false;
 std::mutex gMutex;
 std::set<std::string> gPending;
 
@@ -165,19 +166,22 @@ bool install(ll::mod::NativeMod &self, const Options &opt) {
     log.info("MineShot hooks: open={} fopen={} rename={}", a, b, c);
     gActive = a || b || c;
 
-    pl::modmenu::ModuleBuilder(kModuleId, "MineShot")
-        .modId(self.getId())
-        .description("Saves screenshots to Pictures/MineShot")
-        .defaultEnabled(true)
-        .registerModule();
+    if (opt.useButton) {
+        pl::modmenu::ModuleBuilder(kModuleId, "MineShot")
+            .modId(self.getId())
+            .description("Saves screenshots to Pictures/MineShot")
+            .defaultEnabled(true)
+            .registerModule();
 
-    pl::modmenu::ButtonBuilder(kButtonId, "MineShot")
-        .modId(self.getId())
-        .moduleId(kModuleId)
-        .label("Shot")
-        .androidKeyCode(gOpt.keyCode)
-        .behavior(pl::modmenu::ButtonBehavior::Click)
-        .registerButton();
+        pl::modmenu::ButtonBuilder(kButtonId, "MineShot")
+            .modId(self.getId())
+            .moduleId(kModuleId)
+            .label("Shot")
+            .androidKeyCode(gOpt.keyCode)
+            .behavior(pl::modmenu::ButtonBehavior::Click)
+            .registerButton();
+        gMenuRegistered = true;
+    }
 
     return gActive;
 }
@@ -187,8 +191,11 @@ void uninstall() {
     gHookOpen.reset();
     gHookFopen.reset();
     gHookRename.reset();
-    pl::modmenu::unregisterButton(kButtonId);
-    pl::modmenu::unregisterModule(kModuleId);
+    if (gMenuRegistered) {
+        pl::modmenu::unregisterButton(kButtonId);
+        pl::modmenu::unregisterModule(kModuleId);
+        gMenuRegistered = false;
+    }
 }
 
 }

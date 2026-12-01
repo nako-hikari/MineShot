@@ -15,6 +15,7 @@ struct ModConfig {
     int screenshotKeyCode = 132;
     bool deleteOriginal = false;
     bool logPaths = true;
+    bool useButton = false;
 };
 
 nlohmann::json makeDefaultConfigJson();
@@ -43,6 +44,8 @@ template <> struct pl::config::Schema<clange_me::ModConfig> {
                     .description = "Remove the copy in com.mojang/screenshots after copying."};
         if (name == "logPaths")
             return {.title = "Log paths", .description = "Write Download/mineshot_log.txt."};
+        if (name == "useButton")
+            return {.title = "Use button", .description = "Register the on-screen Shot button."};
         return {};
     }
 };

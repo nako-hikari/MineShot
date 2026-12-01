@@ -58,6 +58,7 @@ bool ClangeMeMod::enable() {
     opt.keyCode = mConfig.screenshotKeyCode;
     opt.deleteOriginal = mConfig.deleteOriginal;
     opt.logPaths = mConfig.logPaths;
+    opt.useButton = mConfig.useButton;
     mineshot::install(self, opt);
     return true;
 }
